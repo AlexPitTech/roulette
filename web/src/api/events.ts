@@ -1,9 +1,9 @@
-import { ref, onMounted, onUnmounted } from "vue";
+import {ref, onMounted, onUnmounted, onBeforeUnmount} from "vue";
 import { baseUrl } from "./common.ts";
 
 type StartRouletteParams = {
   gameId: number;
-  winner: number;
+  winner: number[];
   categoryId?: number;
 };
 
@@ -21,6 +21,7 @@ export async function startRoulette({
   if (categoryId) {
     params.append("category_id", categoryId.toString());
   }
+
   const data = {
     winner: winner,
   };
@@ -67,6 +68,10 @@ export function useSSE() {
 
   onUnmounted(() => {
     source?.close();
+  });
+
+  onBeforeUnmount(() => {
+      source?.close();
   });
 
   return {

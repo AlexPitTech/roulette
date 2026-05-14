@@ -20,8 +20,8 @@ onMounted(async () => {
   categories.value = data.data.categories
 })
 
-function goToCategory(id: number) {
-  router.push(`/category/${id}`)
+async function goToCategory(id: number) {
+  return await router.push(`/category/${id}`)
 }
 
 function sleep(ms: number) {
@@ -30,14 +30,18 @@ function sleep(ms: number) {
 
 watch(
   lastEvent,
-  (event) => {
+    async (event) => {
     if (!event) return;
 
-    console.dir("Получено SSE событие:", event);
-    console.dir(event);
-
-    // Если пришло событие — запускаем callback
-    spinCategories(event.winner);
+    if (event.category_id){
+      console.error('SSE event received with selected category:', event)
+      await goToCategory(event.category_id)
+    } else if (event.event === 'roulette') {
+      console.log("SSE event received:", event);
+      spinCategories(event.winner);
+    } else {
+      console.error("Unknown SSE event received:", event);
+    }
 
     // Если нужно запускать только на конкретный тип:
     // if (event.type === "spin") {
@@ -51,9 +55,14 @@ watch(
 
 async function onSpinButtonClick() {
   try {
+    const cats = categories.value
+    const winner = cats[Math.floor(Math.random() * cats.length)];
+
+    console.log(`Winner calculated: ${JSON.stringify(winner)}`)
+
     await startRoulette({
       gameId: 1,
-      winner: 1,
+      winner: [winner.id],
     });
 
   } catch (error) {
@@ -61,10 +70,12 @@ async function onSpinButtonClick() {
   }
 }
 
-async function spinCategories(winnerId: number) {
+async function spinCategories(winners: number[]) {
   if (loading.value) return
 
+  const winnerId = winners[0]
   const winner = categories.value.find((c) => c.id === winnerId)
+
   if (!winner){
     return
   }
@@ -98,7 +109,7 @@ async function spinCategories(winnerId: number) {
 
   loading.value = false
 
-  await router.push(`/category/${winner.id}`)
+  await goToCategory(winnerId)
 }
 </script>
 

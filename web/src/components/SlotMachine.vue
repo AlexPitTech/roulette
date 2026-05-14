@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import {computed, ref} from 'vue'
+import {computed, onMounted, ref, watch} from 'vue'
 import type {Item} from '../types'
 
 const props = defineProps<{
-  items: Item[]
+  items: Item[],
+  winners: number[] | null,
+  onSpin: (winners: number[]) => void
 }>()
 
 const ITEM_HEIGHT = 141
@@ -23,9 +25,36 @@ const repeatedItems = computed(() => {
   return arr
 })
 
-function spin() {
-  if (spinning.value) return
+watch(
+  () => props.winners, (newWinners, oldWinners) => {
+    console.log('winnersChanged', newWinners, oldWinners)
+      if (newWinners){
+        spinning.value = true
+        spin(newWinners)
+      }
+})
+
+onMounted(
+  async () => {
+    spin(props.winners)
+  }
+)
+function onSpinButtonClick() {
   spinning.value = true
+  props.onSpin([
+      Math.floor(Math.random() * props.items.length),
+      Math.floor(Math.random() * props.items.length),
+      Math.floor(Math.random() * props.items.length),
+  ])
+}
+
+function spin(winners: number[] | null) {
+  if (!spinning.value) return
+
+  console.log("winners to spin", winners)
+  if (!winners){
+    return;
+  }
 
   const reels = document.querySelectorAll(
       '.roulette-track'
@@ -41,7 +70,7 @@ function spin() {
     requestAnimationFrame(() => {
     reels.forEach((reel, reelIndex) => {
 
-      const winner = Math.floor(Math.random() * props.items.length)
+      const winner = winners[reelIndex]
 
       const extraCycles = 15 + reelIndex * 2
 
@@ -88,7 +117,7 @@ function spin() {
       <div class="win-line"></div>
     </div>
 
-    <button @click="spin" :disabled=spinning>Крутить</button>
+    <button @click="onSpinButtonClick" :disabled=spinning>Крутить</button>
   </div>
 </template>
 

@@ -51,25 +51,20 @@ async def get_categories(db: Session = Depends(get_db)):
 
 
 class Item(BaseModel):
-    winner: int
+    winner: list[int]
 
 @router.post("/roulette")
 async def roulette(
     game_id: int,
     winner: Item,
-    category_id: str | None = None,
+    category_id: int | None = None,
 ):
-    print(winner)
-    print(subscribers)
     message = {
         "event": "roulette",
         "game_id": game_id,
         "category_id": category_id,
         "winner": winner.winner,
     }
-
-    for g_id in subscribers:
-        print(f"XXX g_id: {g_id}")
 
     for gs in subscribers.get(game_id, []):
         await gs.put(json.dumps(message))
@@ -98,10 +93,22 @@ async def stream(
                     "data": data
                 }
         except asyncio.CancelledError:
-            gsc = subscribers.get(game_id, [])
-            gsc.remove(queue)
+            try:
+                gsc = subscribers.get(game_id, [])
+                gsc.remove(queue)
 
-            if not subscribers[game_id]:
-                del subscribers[game_id]
+                if not subscribers[game_id]:
+                    del subscribers[game_id]
+            except Exception as e:
+                yield {
+                    "event": "status",
+                    "data": {
+                        "event": "error",
+                        "data": "Internal server error"
+                    }
+                }
+        except Exception as e:
+            print(f"Ошибка в SSE генераторе 2: {e}")
+            yield {"event": "error", "data": "Internal server error"}
 
     return EventSourceResponse(event_generator())
