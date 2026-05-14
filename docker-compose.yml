@@ -1,0 +1,23 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      dockerfile: ./storage/docker/Dockerfile
+      context: .
+      # Export build cache to this local path
+    command: sleep infinity
+    volumes:
+      - .:/app
+    ports:
+      - "8002:8000"
+      - "5173:5173"
+    restart: unless-stopped
+    labels:
+      tech.app: true
+      tech.user: develop
+
+networks:
+  default:
+    name: proxy
+    external: true

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Мини Рулетка</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #111;
+            font-family: Arial, sans-serif;
+            color: white;
+            flex-direction: column;
+            background-image: url('./storage/img/MP-10-Sega-Genesis-Games-That-Are-Still-Worth-Playing_P4X2A0-V3.webp');
+            background-size: cover;
+        }
+
+        .star-wrap {
+            width: 300px;
+            margin: 0 auto;
+        }
+        .wrapper {
+            background: #041626c4;
+            padding: 100px;
+            border-radius: 30px;
+            font-size: 40px;
+            list-style: none ;
+            position: relative;
+        }
+
+        #games {
+            list-style: none ;
+        }
+
+        button {
+            margin-top: 30px;
+            padding: 12px 25px;
+            font-size: 18px;
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            background: gold;
+            font-weight: bold;
+        }
+
+        #result {
+            margin-top: 20px;
+            margin-left: 20px;
+            font-size: 24px;
+            height: 24px;
+        }
+
+        .star{
+            position:relative;
+            width:300px;
+            height:300px;
+            background:#FFD93D;
+            clip-path: polygon(
+                    50% 0%,
+                    61% 35%,
+                    98% 35%,
+                    68% 57%,
+                    79% 91%,
+                    50% 70%,
+                    21% 91%,
+                    32% 57%,
+                    2% 35%,
+                    39% 35%
+            );
+            animation: spin 3s linear infinite,
+            glow 1.2s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 15px gold);
+        }
+
+        h1 {
+            font-size: 20px;
+        }
+
+        /* Глаза */
+        .star::before,
+        .star::after{
+            content:"";
+            position:absolute;
+            width:12px;
+            height:22px;
+            background:black;
+            border-radius:50%;
+            top: 116px;
+        }
+
+        .star::before{
+            left: 131px;
+        }
+
+        .star::after{
+            right: 131px;
+        }
+        /* Вращение */
+        /* @keyframes spin{ */
+        /*     from{ transform: rotate(0deg); } */
+        /*     to{ transform: rotate(360deg); } */
+        /* } */
+        /* Свечение */
+        @keyframes glow{
+            from{
+                filter: drop-shadow(0 0 10px gold);
+            }
+            to{
+                filter: drop-shadow(0 0 30px yellow);
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="wrapper">
+    <div id="index" class="wrapper">
+        <h1>Выберите игру</h1>
+        <ul id="games"></ul>
+    </div>
+    <div id="roulette" style="display: none;" class="wrapper" >
+        <button onclick="back()" style="text-align: right">Назад</button>
+        <h2 id="game-name"></h2>
+        <div class="star-wrap"><div class="star" id="wheel"></div></div>
+        <div class="botton-group"><button onclick="spin()">Крутить</button><span id="result"></span></div>
+    </div>
+</div>
+
+<script>
+
+    baseImageUrl = document.body.style.backgroundImage
+    const games = [
+        {
+            slug: "super_mario",
+            name: "Super Mario",
+            img: './storage/img/27112d0b2d72ed8174fdfd9fe980d959.png',
+        },
+        {
+            slug: "mortal_kombat",
+            name: "Mortal kombat",
+            img: './storage/img/Mortal_Kombat_3.png',
+        },
+        {
+            slug: "dune",
+            name: "Dune",
+            img: './storage/img/Dune_2.png',
+        },
+        {
+            slug: "robo_cop",
+            name: "RoboCop",
+            img: './storage/img/robocop.webp',
+        },
+        {
+            slug: "teenage_mutant_ninja_turtles",
+            name: "Teenage Mutant Ninja Turtles",
+            img: './storage/img/41g-39o5a5L.jpg',
+        },
+    ];
+    gamesUl = document.getElementById('games')
+
+    games.forEach((g) => {
+        gamesUl.innerHTML += `<li><button onclick="showGame('${g.slug}')">${g.name}</button></li>`;
+    })
+
+    const prizes = [
+        "100₽",
+        "200₽",
+        "500₽",
+        "1000₽",
+        "Пусто",
+        "Сюрприз"
+    ];
+
+    const colors = [
+        "#e74c3c",
+        "#3498db",
+        "#2ecc71",
+        "#f1c40f",
+        "#9b59b6",
+        "#e67e22"
+    ];
+
+    const wheel = document.getElementById("wheel");
+
+    let currentRotation = 0;
+
+    function spin() {
+        document.getElementById("result").innerText = "Вы выиграли: ";
+        document.getElementById("result").style.opacity=0;
+        const randomIndex = Math.floor(Math.random() * prizes.length);
+        const extraSpins = 360 * 5;
+
+        const anglePerSegment = 360 / prizes.length;
+        const targetAngle = 360 - (randomIndex * anglePerSegment);
+
+        currentRotation += extraSpins + targetAngle;
+
+        wheel.style.transition = "transform 2s ease-in-out";
+        wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+        setTimeout(() => {
+            document.getElementById("result").style.opacity=1;
+            document.getElementById("result").innerText = "Вы выиграли: " + prizes[randomIndex];
+        }, 2500);
+    }
+
+    function showGame(slug) {
+        g = games.find((g) => g.slug === slug)
+        document.body.style.backgroundImage = `url('${g.img}')`;
+
+        document.getElementById('index').style.display = 'none';
+        document.getElementById('roulette').style.display = 'block';
+        document.getElementById('game-name').innerHTML = g.name;
+    }
+
+    function back(slug) {
+        g = games.find((g) => g.slug === slug)
+        document.getElementById('game-name').innerHTML = '';
+        document.getElementById('index').style.display = 'block';
+        document.getElementById('roulette').style.display = 'none';
+        document.body.style.backgroundImage = baseImageUrl;
+    }
+</script>
+
+</body>
+</html>
