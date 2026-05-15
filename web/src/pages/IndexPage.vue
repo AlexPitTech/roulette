@@ -2,30 +2,33 @@
 import {onMounted, ref, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {fetchCategories} from '../api/categories'
-import type {Category} from '../types'
-import CategoryLamp from '../components/CategoryLamp.vue'
+import type {Category, Item} from '../types'
+import Roulette from '../components/Roulette.vue'
 import { startRoulette, useSSE } from './../api/events'
 
 const router = useRouter()
 
 const categories = ref<Category[]>([])
-const activeCategory = ref<number | null>(null)
-const blinking = ref(false)
-const loading = ref(false)
+const items = ref<Item[]>([])
+const winners = ref<number[]>([])
 
 const {lastEvent} = useSSE();
 
 onMounted(async () => {
   const data = await fetchCategories()
   categories.value = data.data.categories
+  buildItems()
 })
+
+function buildItems() {
+  items.value = []
+  items.value.push(... categories.value.map((c) => {
+      return { id: c.id, name: c.name, img: c.items[0]?.img || 'robocop.webp'};
+  }))
+}
 
 async function goToCategory(id: number) {
   return await router.push(`/category/${id}`)
-}
-
-function sleep(ms: number) {
-  return new Promise(resolve => setTimeout(resolve, ms))
 }
 
 watch(
@@ -38,7 +41,7 @@ watch(
       await goToCategory(event.category_id)
     } else if (event.event === 'roulette') {
       console.log("SSE event received:", event);
-      spinCategories(event.winner);
+      winners.value = event.winner;
     } else {
       console.error("Unknown SSE event received:", event);
     }
@@ -53,16 +56,15 @@ watch(
   }
 );
 
-async function onSpinButtonClick() {
-  try {
-    const cats = categories.value
-    const winner = cats[Math.floor(Math.random() * cats.length)];
+async function onSpinButtonClick(winners: number[] | null) {
+  if (!winners) return
 
-    console.log(`Winner calculated: ${JSON.stringify(winner)}`)
+  try {
+    console.log(`Winner calculated: ${JSON.stringify(winners)}`)
 
     await startRoulette({
       gameId: 1,
-      winner: [winner.id],
+      winner: winners,
     });
 
   } catch (error) {
@@ -70,47 +72,7 @@ async function onSpinButtonClick() {
   }
 }
 
-async function spinCategories(winners: number[]) {
-  if (loading.value) return
 
-  const winnerId = winners[0]
-  const winner = categories.value.find((c) => c.id === winnerId)
-
-  if (!winner){
-    return
-  }
-
-  loading.value = true
-  blinking.value = true
-  activeCategory.value = null
-
-  const duration = 2000
-  const interval = 100
-
-  const start = Date.now()
-
-  while (Date.now() - start < duration) {
-    const random =
-        categories.value[
-            Math.floor(Math.random() * categories.value.length)
-            ]
-
-    activeCategory.value = random.id
-    await sleep(interval)
-  }
-
-  blinking.value = false
-
-  await sleep(500)
-
-  activeCategory.value = winner.id
-
-  await sleep(500)
-
-  loading.value = false
-
-  await goToCategory(winnerId)
-}
 </script>
 
 <template>
@@ -118,19 +80,7 @@ async function spinCategories(winners: number[]) {
     <h1>Категории</h1>
 
     <div class="list">
-      <div
-          v-for="cat in categories"
-          :key="cat.id"
-          class="category"
-          @click="goToCategory(cat.id)"
-      >
-        <CategoryLamp
-            :active="activeCategory === cat.id"
-            :blinking="blinking"
-        />
-
-        <span>{{ cat.name }}</span>
-      </div>
+        <Roulette :items="items" :winners="winners" :on-spin="onSpinButtonClick"/>
     </div>
 
     <button @click="onSpinButtonClick">

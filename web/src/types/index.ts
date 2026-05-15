@@ -1,7 +1,7 @@
 export interface Item {
   id: number
   name: string
-  img: string
+  img: string | null
 }
 
 export interface Category {
