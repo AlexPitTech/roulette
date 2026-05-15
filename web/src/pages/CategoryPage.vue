@@ -23,7 +23,7 @@ watch(
     if (event.category_id !== category.value?.id){
       console.error('SSE event received with another category:', event)
     } else if (event.event === 'roulette') {
-      console.log("SSE event received:", event);
+      console.debug("SSE event received:", event);
       winners.value = (event.winner);
     } else {
       console.error("Unknown SSE event received:", event);
@@ -52,7 +52,7 @@ async function onSpinButtonClick(winners: number[] | null) {
   if (!winners) return
 
   try {
-    console.log(`Winner calculated: ${JSON.stringify(winners)}`)
+    console.debug(`Winner calculated: ${JSON.stringify(winners)}`)
 
     await startRoulette({
       gameId: 1,

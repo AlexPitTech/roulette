@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import {onMounted, ref, watch} from 'vue'
 import type {Item} from "../types";
 
 const props = defineProps<{
@@ -62,7 +62,7 @@ function onSpinButtonClick() {
   props.onSpin([
       Math.floor(Math.random() * props.items.length),
       Math.floor(Math.random() * SLOT_MAIN_COUNT / props.items.length),
-      Math.floor(Math.random() * 6) + 6,
+      Math.floor(Math.random() * 24) + 24,
   ])
 }
 
@@ -80,7 +80,7 @@ function spin(wins: number[]) {
     return
   }
 
-  console.log("Wins: ", wins)
+  console.debug("Wins: ", wins)
 
   spinning.value = true
 
@@ -95,7 +95,7 @@ function spin(wins: number[]) {
       // - SLOT_ANGLE / 2
 
   rotation.value += targetRotation
-  console.log("Rotation", rotation.value)
+  console.debug("Rotation", rotation.value)
 
   setTimeout(() => {
     spinning.value = false
@@ -109,19 +109,24 @@ function spin(wins: number[]) {
   }, spinDuration * 1000)
 }
 
+onMounted(
+  async () => {
+    calcWheelSheet(props.items)
+  }
+)
 watch(
   () => props.items,
-  (items) => {
+  (items) => calcWheelSheet(items)
+)
+
+function calcWheelSheet(items: Item[]) {
     if (!items)
       return
     wheelSheet.value = [{id: 0, name: "0", img: null}]
     for (let i: number = 0; i < 6; i++) {
       wheelSheet.value.push(... items)
     }
-    // можно автоматически крутить при смене winners
-    // spin()
-  }
-)
+}
 
 watch(
   () => props.winners,

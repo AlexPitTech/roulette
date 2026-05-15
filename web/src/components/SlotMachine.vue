@@ -27,7 +27,7 @@ const repeatedItems = computed(() => {
 
 watch(
   () => props.winners, (newWinners, oldWinners) => {
-    console.log('winnersChanged', newWinners, oldWinners)
+    console.debug('winnersChanged', newWinners, oldWinners)
       if (newWinners){
         spinning.value = true
         spin(newWinners)
@@ -51,10 +51,16 @@ function onSpinButtonClick() {
 function spin(winners: number[] | null) {
   if (!spinning.value) return
 
-  console.log("winners to spin", winners)
+  // console.log("winners to spin", winners)
   if (!winners){
     return;
   }
+
+  const centralizedWinners = [
+      winners[1],
+      winners[0],
+      winners[2],
+  ]
 
   const reels = document.querySelectorAll(
       '.roulette-track'
@@ -70,7 +76,7 @@ function spin(winners: number[] | null) {
     requestAnimationFrame(() => {
     reels.forEach((reel, reelIndex) => {
 
-      const winner = winners[reelIndex]
+      const winner = centralizedWinners[reelIndex]
 
       const extraCycles = 15 + reelIndex * 2
 

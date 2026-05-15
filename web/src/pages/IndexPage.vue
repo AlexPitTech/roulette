@@ -40,7 +40,7 @@ watch(
       console.error('SSE event received with selected category:', event)
       await goToCategory(event.category_id)
     } else if (event.event === 'roulette') {
-      console.log("SSE event received:", event);
+      console.debug("SSE event received:", event);
       winners.value = event.winner;
     } else {
       console.error("Unknown SSE event received:", event);
@@ -60,7 +60,7 @@ async function onSpinButtonClick(winners: number[] | null) {
   if (!winners) return
 
   try {
-    console.log(`Winner calculated: ${JSON.stringify(winners)}`)
+    console.debug(`Winner calculated: ${JSON.stringify(winners)}`)
 
     await startRoulette({
       gameId: 1,
@@ -78,14 +78,9 @@ async function onSpinButtonClick(winners: number[] | null) {
 <template>
   <div class="page">
     <h1>Категории</h1>
-
     <div class="list">
         <Roulette :items="items" :winners="winners" :on-spin="onSpinButtonClick"/>
     </div>
-
-    <button @click="onSpinButtonClick">
-      Крутить
-    </button>
   </div>
 </template>
 
