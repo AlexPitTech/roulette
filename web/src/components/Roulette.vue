@@ -6,6 +6,8 @@ const props = defineProps<{
   items: Item[]
   winners: number[]
   onSpin: (winners: number[]) => void
+  afterSpin: (winner: number) => void
+  navigate: (itemId: number) => void
 }>()
 
 const emit = defineEmits<{
@@ -23,19 +25,6 @@ const SLOT_MAIN_COUNT = 36
 const SLOT_COUNT = SLOT_MAIN_COUNT + 1 // main + zero
 const SLOT_ANGLE = 360 / SLOT_COUNT
 
-/**
- * Цвета европейской рулетки
- */
-const rouletteColors = [
-  'green',
-  'red', 'black', 'red', 'black', 'red', 'black',
-  'red', 'black', 'red', 'black', 'black', 'red',
-  'black', 'red', 'black', 'red', 'black', 'red',
-  'red', 'black', 'red', 'black', 'red', 'black',
-  'red', 'black', 'red', 'black', 'black', 'red',
-  'black', 'red', 'black', 'red', 'black', 'red'
-]
-
 function slotStyle(index: number) {
   const angle = index * SLOT_ANGLE
 
@@ -44,12 +33,6 @@ function slotStyle(index: number) {
       rotate(${angle}deg)
       translateY(-210px)
     `,
-    background:
-      rouletteColors[index] === 'red'
-        ? '#c62828'
-        : rouletteColors[index] === 'black'
-        ? '#1b1b1b'
-        : '#0d8b44'
   }
 }
 
@@ -64,6 +47,12 @@ function onSpinButtonClick() {
       Math.floor(Math.random() * SLOT_MAIN_COUNT / props.items.length),
       Math.floor(Math.random() * 24) + 24,
   ])
+}
+
+function onItemClick(item: Item) {
+  if (item.id != 0){
+    props.navigate(item.id)
+  }
 }
 
 function spin(wins: number[]) {
@@ -100,13 +89,14 @@ function spin(wins: number[]) {
   setTimeout(() => {
     spinning.value = false
     emit('spin-end', targetIndex)
-
-    /**
-     * Сбрасываем rotation в эквивалентный угол,
-     * чтобы не накапливались огромные числа
-     */
     rotation.value = rotation.value % 360
   }, spinDuration * 1000)
+
+  if (wins[0] != 0){
+    setTimeout(() => {
+      props.afterSpin(wins[0]);
+    }, spinDuration * 1000 + 500)
+  }
 }
 
 onMounted(
@@ -161,7 +151,8 @@ watch(
           class="slot"
           :style="slotStyle(index)"
         >
-          <img :src="`/img/${item.img}`" :alt="`${item.name}`" class="slot-image" />
+          <img :src="`/img/${item.img}`" :alt="`${item.name}`" class="slot-image"
+          @click="onItemClick(item)"/>
         </div>
       </div>
 
@@ -169,7 +160,7 @@ watch(
     </div>
 
     <button class="spin-button" @click="onSpinButtonClick" :disabled="spinning">
-      {{ spinning ? 'Крутится...' : 'Крутить рулетку' }}
+      {{ 'Крутить' }}
     </button>
   </div>
 </template>
@@ -199,11 +190,9 @@ watch(
   min-width: 480px;
   min-height: 480px;
   position: relative;
-  .pie-chart {
   width: 200px;
   height: 200px;
   border-radius: 50%;
-}
 }
 
 .slot {
@@ -222,10 +211,39 @@ watch(
   align-items: center;
 
   border: 1px solid rgba(255,255,255,0.15);
-  overflow: hidden;
+  overflow: visible;
+}
+
+.slot:before {
+    content: '';
+    display: block;
+    position: absolute;
+    z-index: 998;
+    width: 10px;
+    height: 9px;
+    top: 28px;
+    /* border-bottom: 0px solid transparent; */
+    border-top: 80px solid transparent;
+    border-left: 10px solid transparent;
+    border-right: 10px solid transparent;
+  /* outline: 1px solid #8f6b14; */
+}
+.slot:nth-child(odd) {
+    background: #a91a1a ;
+}
+.slot:nth-child(odd):before {
+    border-top-color: #a91a1a ;
+}
+.slot:first-child {
+    background: #32650a;
+}
+.slot:first-child:before {
+    border-top-color: #32650a;
 }
 
 .slot-image {
+  position: relative;
+  z-index: 999;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -257,12 +275,6 @@ watch(
   display: block;
   border-radius: 50%;
   background: #222;
-  background: conic-gradient(
-    #4caf50 0deg 9.73deg,
-    #a61010 9.73deg 19.46deg,
-    #000000 19.46deg 29.19deg,
-    /* и так далее до 360deg */
-  );
 }
 
 .wheel-center {
@@ -280,24 +292,5 @@ watch(
     0 0 12px rgba(0,0,0,0.4);
 }
 
-.spin-button {
-  border: none;
-  padding: 14px 28px;
-  border-radius: 12px;
-  background: #0f62fe;
-  color: white;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s;
-}
 
-.spin-button:hover:not(:disabled) {
-  background: #0353e9;
-}
-
-.spin-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
 </style>

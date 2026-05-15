@@ -22,7 +22,7 @@
         :disabled="spinning"
         @click="spin"
       >
-        {{ spinning ? "Крутится..." : "Крутить" }}
+        {{ "Крутить" }}
       </button>
 
       <div v-if="resultMessage" class="result">
@@ -149,20 +149,6 @@ function checkWin() {
   font-weight: bold;
 }
 
-.spin-button {
-  padding: 14px 32px;
-  font-size: 20px;
-  border: none;
-  border-radius: 12px;
-  background: #ff3d00;
-  color: white;
-  cursor: pointer;
-}
-
-.spin-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
 
 .result {
   margin-top: 25px;

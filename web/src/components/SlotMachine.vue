@@ -123,7 +123,7 @@ function spin(winners: number[] | null) {
       <div class="win-line"></div>
     </div>
 
-    <button @click="onSpinButtonClick" :disabled=spinning>Крутить</button>
+    <button class="spin-button" @click="onSpinButtonClick" :disabled=spinning>Крутить</button>
   </div>
 </template>
 
@@ -186,9 +186,4 @@ function spin(winners: number[] | null) {
   /* 0 0 20px rgba(255, 215, 0, 0.3); */
 }
 
-button {
-  padding: 14px 36px;
-  font-size: 20px;
-  cursor: pointer;
-}
 </style>

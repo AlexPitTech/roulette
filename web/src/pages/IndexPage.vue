@@ -31,6 +31,10 @@ async function goToCategory(id: number) {
   return await router.push(`/category/${id}`)
 }
 
+function winnerHasBeenChosen(winner: number){
+  return router.push(`/category/${winner}`)
+}
+
 watch(
   lastEvent,
     async (event) => {
@@ -79,7 +83,7 @@ async function onSpinButtonClick(winners: number[] | null) {
   <div class="page">
     <h1>Категории</h1>
     <div class="list">
-        <Roulette :items="items" :winners="winners" :on-spin="onSpinButtonClick"/>
+        <Roulette :items="items" :winners="winners" :on-spin="onSpinButtonClick" :navigate="goToCategory" :after-spin="winnerHasBeenChosen"/>
     </div>
   </div>
 </template>
