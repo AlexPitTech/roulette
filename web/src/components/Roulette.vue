@@ -154,13 +154,15 @@ watch(
           : 'none'
       }"
     >
-      <div
-        v-for="(item, index) in wheelSheet"
-        :key="index"
-        class="slot"
-        :style="slotStyle(index)"
-      >
-        <img :src="`/img/${item.img}`" :alt="`${item.name}`" class="slot-image" />
+      <div class="wheel-wrap">
+        <div
+          v-for="(item, index) in wheelSheet"
+          :key="index"
+          class="slot"
+          :style="slotStyle(index)"
+        >
+          <img :src="`/img/${item.img}`" :alt="`${item.name}`" class="slot-image" />
+        </div>
       </div>
 
       <div class="wheel-center" />
@@ -173,6 +175,7 @@ watch(
 </template>
 <style scoped>
 .roulette-wrapper {
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -186,49 +189,80 @@ watch(
   height: 0;
   border-left: 18px solid transparent;
   border-right: 18px solid transparent;
-  border-top: 35px solid gold;
+  border-top: 35px solid #a1760d;
   z-index: 10;
   margin-bottom: -18px;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
 }
 
 .wheel {
+  min-width: 480px;
+  min-height: 480px;
   position: relative;
-  width: 860px;
-  height: 860px;
+  .pie-chart {
+  width: 200px;
+  height: 200px;
   border-radius: 50%;
-  background: #222;
-  border: 12px solid #b8860b;
-  box-shadow:
-    inset 0 0 20px rgba(0,0,0,0.5),
-    0 8px 30px rgba(0,0,0,0.35);
+}
 }
 
 .slot {
   position: absolute;
-  left: 50%;
-  top: 30%;
-  width: 56px;
-  height: 72px;
-  margin-left: -28px;
-  margin-top: -36px;
+  top:50%;
+  left:50%;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  margin-top: -29px;
   border-radius: 8px;
-  transform-origin: center 210px;
+  transform-origin: center 29px;
 
   display: flex;
   justify-content: center;
   align-items: center;
 
-  border: 2px solid rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.15);
   overflow: hidden;
 }
 
 .slot-image {
-  width: 42px;
-  height: 42px;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   border-radius: 8px;
   background: white;
+}
+
+.wheel:before {
+  content: '';
+  display: block;
+  position: absolute;
+  left:-10px;
+  top: -10px;
+  width: 100%;
+  height: 100%;
+  background: #a1760d;
+  padding: 10px;
+  /* border: 10px solid #a1760d; */
+  box-sizing: content-box;
+  border-radius: 50%;
+    box-shadow:
+      inset 0 0 20px rgba(0,0,0,0.5),
+      0 8px 30px rgba(0,0,0,0.35);
+}
+.wheel-wrap {
+  position: relative;
+  height: 480px;
+  width: 480px;
+  display: block;
+  border-radius: 50%;
+  background: #222;
+  background: conic-gradient(
+    #4caf50 0deg 9.73deg,
+    #a61010 9.73deg 19.46deg,
+    #000000 19.46deg 29.19deg,
+    /* и так далее до 360deg */
+  );
 }
 
 .wheel-center {
